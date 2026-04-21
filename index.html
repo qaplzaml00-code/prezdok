@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Презентация: Анализ больших языковых моделей (YandexGPT vs GigaChat)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Контейнер презентации */
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Слайды */
+        .slides-wrapper {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            height: 100%;
+            will-change: transform;
+        }
+
+        .slide {
+            flex: 0 0 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 2rem 3rem;
+            scrollbar-width: thin;
+            scrollbar-color: #475569 #1e293b;
+        }
+
+        .slide::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .slide::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 8px;
+        }
+
+        .slide::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 8px;
+        }
+
+        /* Контент слайда */
+        .slide-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            border-left: 5px solid #3b82f6;
+            padding-left: 1rem;
+            margin: 1.5rem 0 1rem 0;
+            color: #e2e8f0;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem;
+            color: #a5f3fc;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #0f172a;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            border: 1px solid #334155;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border-top: 3px solid;
+        }
+
+        .card.yandex {
+            border-top-color: #ffcc00;
+        }
+
+        .card.sber {
+            border-top-color: #34a853;
+        }
+
+        .metric {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172a;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            margin: 0.6rem 0;
+        }
+
+        .winner {
+            color: #facc15;
+            font-weight: bold;
+        }
+
+        .footer-nav {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 2rem;
+            left: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        button {
+            pointer-events: auto;
+            background: #1e293b;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid #475569;
+        }
+
+        button:hover {
+            background: #2d3a4e;
+            transform: scale(1.02);
+        }
+
+        .slide-counter {
+            background: #0f172a80;
+            backdrop-filter: blur(8px);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            pointer-events: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #0f172a;
+            font-weight: 600;
+        }
+
+        code {
+            background: #0f172a;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 680px) {
+            .slide {
+                padding: 1rem;
+            }
+            .slide-content {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="slides-wrapper" id="slidesWrapper">
+        <!-- Слайд 1: Титул -->
+        <div class="slide">
+            <div class="slide-content" style="text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 85%;">
+                <span class="badge">Исследование 2026</span>
+                <h1 style="font-size: 3rem;">Анализ больших языковых моделей</h1>
+                <p style="font-size: 1.6rem; margin: 1rem 0;">на примере российских нейросетей</p>
+                <div style="margin-top: 3rem;">
+                    <p><strong>YandexGPT</strong> vs <strong>GigaChat</strong></p>
+                    <p style="margin-top: 1rem; color: #94a3b8;">Сравнение, эксперимент, выводы</p>
+                    <p style="margin-top: 2rem; font-size: 0.9rem;">Доклад на основе независимого тестирования | 19 апреля 2026</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Слайд 2: контекст и актуальность -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🇷🇺 Актуальность</span>
+                <h2>Почему российские LLM?</h2>
+                <p>GPT, Claude, Gemini оптимизированы под английский. В РФ активно развиваются YandexGPT и GigaChat — но насколько они эффективны для русскоязычных задач?</p>
+                <div class="grid-2" style="margin-top: 1.5rem;">
+                    <div class="card">
+                        <h3>📊 Проблема</h3>
+                        <p>Независимых сравнительных исследований почти нет. Непонятно, где какая модель сильнее.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🎯 Цель работы</h3>
+                        <p>Сравнить YandexGPT и GigaChat, выявить сильные стороны и оптимальные сценарии использования.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem;"><strong>Ключевой вопрос:</strong> какая модель лучше для фактов, творчества, кода и объяснений?</p>
+            </div>
+        </div>
+
+        <!-- Слайд 3: как работают языковые модели + исторический контекст -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">⚙️ Технологии</span>
+                <h2>Как работают большие языковые модели?</h2>
+                <p>Вероятностный механизм предсказания следующего слова. Современные модели — на архитектуре <strong>«Трансформер»</strong> с механизмом самовнимания.</p>
+                <div style="background: #0f172a; border-radius: 1rem; padding: 1rem; margin: 1rem 0;">
+                    📜 <strong>Исторический факт:</strong> В 1906 году Андрей Марков применил цепи Маркова к «Евгению Онегину» — первая языковая модель. Затем n-граммы, LSTM, и в 2017 — трансформеры.
+                </div>
+                <h3>Ключевая особенность трансформеров</h3>
+                <p>Механизм самовнимания позволяет учитывать весь контекст, а не только соседние слова — качественный скачок в понимании.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 4: Обзор YandexGPT -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">Яндекс</span>
+                <h2>🧠 YandexGPT</h2>
+                <div class="card yandex">
+                    <p><strong>Дата анонса:</strong> май 2023 | <strong>Версия:</strong> YandexGPT 5.1 Pro</p>
+                    <ul style="margin: 1rem 0 0 1.2rem;">
+                        <li>✅ Интеграция с поиском Яндекса — актуальные данные</li>
+                        <li>✅ Контекстное окно: 32k токенов</li>
+                        <li>✅ Бесплатный веб-доступ, платный API для бизнеса</li>
+                        <li>🎯 Ориентация на быстрые фактологические ответы и программирование</li>
+                    </ul>
+                </div>
+                <h3>Особенность</h3>
+                <p>При неуверенности или для свежих данных обращается к поиску — снижает риск галлюцинаций по актуальным темам.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 5: Обзор GigaChat -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">Сбер</span>
+                <h2>✨ GigaChat (ансамбль NeONKA)</h2>
+                <div class="card sber">
+                    <p><strong>Анонс:</strong> апрель 2023 | <strong>Мультимодальный:</strong> текст + Kandinsky (изображения) + ruCLIP + аудио</p>
+                    <ul style="margin: 1rem 0 0 1.2rem;">
+                        <li>✅ Контекстное окно: <strong>128k токенов</strong> (в 4 раза больше, чем у YandexGPT)</li>
+                        <li>✅ Бесплатно без жёстких лимитов, API — 0,2 руб/1k токенов</li>
+                        <li>⚠️ Нет встроенного доступа в интернет — только обученные данные и загруженные файлы</li>
+                    </ul>
+                </div>
+                <p>Идеален для длинных документов (юридические контракты, научные статьи) и креативных задач.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 6: Дизайн эксперимента -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🧪 Методология</span>
+                <h2>Эксперимент: 13 запросов, 5 категорий</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>📋 Категории</h3>
+                        <ul>
+                            <li>Фактологические вопросы</li>
+                            <li>Объяснительные (чёрная дыра, инфляция)</li>
+                            <li>Логические задачи</li>
+                            <li>Творческие задания (стихи, названия стартапов)</li>
+                            <li>Программирование (Python, SQL)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>🎯 Критерии оценки (1–5 баллов)</h3>
+                        <ul>
+                            <li>Грамматическая корректность</li>
+                            <li>Смысловая связность</li>
+                            <li>Полезность</li>
+                            <li>Отсутствие галлюцинаций</li>
+                            <li>Стилевая уместность</li>
+                        </ul>
+                    </div>
+                </div>
+                <p><strong>Дата теста:</strong> 19 апреля 2026. Оба сервиса получили идентичные запросы.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 7: Результаты — факты и объяснения -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">📈 Результаты</span>
+                <h2>Фактология & Объяснения</h2>
+                <div class="comparison-row">
+                    <span>Вопрос: спутники Юпитера (2026)</span>
+                    <span><span class="winner">GigaChat ✅ 101</span> | YandexGPT ❌ 111 (галлюцинация)</span>
+                </div>
+                <p><strong>Объяснение чёрной дыры:</strong> Обе модели удачно — YandexGPT «космический пылесос» диалог, GigaChat аналогия с одеялом.</p>
+                <p><strong>Инфляция:</strong> YandexGPT — структурированный ответ, причины, виды; GigaChat — кратко, но понятно.</p>
+                <p>Логические задачи (яблоки, силлогизм) — <strong>обе модели безупречны.</strong> YandexGPT добавил формальную запись.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 8: Творчество и программирование -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🎨💻</span>
+                <h2>Творческие задачи & Код</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>✍️ Стихи о весне</h3>
+                        <p><strong>YandexGPT</strong>: традиционные образы (ручей, берёзки).<br>
+                        <strong>GigaChat</strong>: более метафорично: <em>«Весна вдохнула жизнь в поля, ручьи бегут, звеня игриво»</em> — <span class="winner">GigaChat выразительнее</span>.</p>
+                        <h3>📦 Названия стартапов</h3>
+                        <p>YandexGPT сгруппировал по стилям, GigaChat просто перечислил достойные варианты.</p>
+                    </div>
+                    <div>
+                        <h3>🐍 Python (фильтрация чётных)</h3>
+                        <p>YandexGPT дал 3 способа (цикл, генератор, filter). GigaChat — 1 вариант + комментарий.</p>
+                        <h3>🗄️ SQL (пользователи >18)</h3>
+                        <p>Обе выдали базовый запрос, YandexGPT дополнил вариантами для разных СУБД.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Слайд 9: Средние оценки и сравнение -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🏆 Итоговые баллы</span>
+                <h2>Средняя оценка (по 5 критериям)</h2>
+                <div style="display: flex; justify-content: space-around; margin: 2rem 0; text-align: center;">
+                    <div><span style="font-size: 3rem; font-weight: 800;">4.90</span><br>YandexGPT</div>
+                    <div><span style="font-size: 3rem; font-weight: 800; color: #facc15;">4.92</span><br>GigaChat</div>
+                </div>
+                <div class="card" style="background: #0f172a;">
+                    <p>✅ Обе модели получили <strong>5/5 за грамматику и связность</strong>. Разница минимальна — 0,02 балла.</p>
+                    <p>⚠️ Галлюцинации: YandexGPT ошибся в числе спутников Юпитера. Рекомендуется перепроверять факты.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Слайд 10: Практические рекомендации -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🧭 Навигация</span>
+                <h2>Когда какую модель выбирать?</h2>
+                <div class="grid-2">
+                    <div class="card yandex">
+                        <h3>🔵 YandexGPT лучше для:</h3>
+                        <ul>
+                            <li>Быстрых фактологических ответов (благодаря поиску)</li>
+                            <li>Программирования — несколько вариантов решений</li>
+                            <li>Лаконичного стиля без «воды»</li>
+                        </ul>
+                    </div>
+                    <div class="card sber">
+                        <h3>🟢 GigaChat силён в:</h3>
+                        <ul>
+                            <li>Развёрнутых объяснениях, примерах</li>
+                            <li>Творческих задачах (образные стихи)</li>
+                            <li>Анализе длинных документов (128k токенов)</li>
+                            <li>Более дешёвое коммерческое использование (0,2 руб/1k)</li>
+                        </ul>
+                    </div>
+                </div>
+                <p><strong>Вывод:</strong> Для факта/кода → YandexGPT. Для глубокого анализа и креатива → GigaChat.</p>
+            </div>
+        </div>
+
+        <!-- Слайд 11: Заключение -->
+        <div class="slide">
+            <div class="slide-content">
+                <span class="badge">🇷🇺 Итог</span>
+                <h2>Российские LLM — конкурентоспособны</h2>
+                <p>Обе модели демонстрируют высокий уровень владения русским языком, решают широкий спектр задач: от фактов до кода и творчества.</p>
+                <div style="margin: 1.5rem 0; background: #02061770; border-radius: 1.5rem; padding: 1rem;">
+                    📌 <strong>Главное открытие:</strong> Российские нейросети — не уступают мировым аналогам в русскоязычных сценариях, имеют свои ниши. Выбор зависит от конкретной задачи.
+                </div>
+                <p>Работа показала: Россия обладает собственными передовыми разработками в области ИИ, которые могут использоваться в образовании, бизнесе и повседневной жизни.</p>
+                <p style="margin-top: 1rem; text-align: center; font-size: 0.85rem;">Доклад подготовлен на основе независимого тестирования | апрель 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <button id="prevBtn" aria-label="Предыдущий слайд">◀ Назад</button>
+        <div class="slide-counter" id="slideCounter">1 / 11</div>
+        <button id="nextBtn" aria-label="Следующий слайд">Далее ▶</button>
+    </div>
+</div>
+
+<script>
+    const wrapper = document.getElementById('slidesWrapper');
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('slideCounter');
+    let currentIndex = 0;
+    const totalSlides = slides.length;
+
+    function updateSlide() {
+        const offset = -currentIndex * 100;
+        wrapper.style.transform = `translateX(${offset}%)`;
+        counter.innerText = `${currentIndex + 1} / ${totalSlides}`;
+        // опционально: сброс скролла при смене
+        slides[currentIndex]?.scrollTo?.(0,0);
+    }
+
+    function nextSlide() {
+        if (currentIndex < totalSlides - 1) {
+            currentIndex++;
+            updateSlide();
+        }
+    }
+
+    function prevSlide() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateSlide();
+        }
+    }
+
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+
+    // клавиши клавиатуры
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            prevSlide();
+            e.preventDefault();
+        } else if (e.key === 'ArrowRight') {
+            nextSlide();
+            e.preventDefault();
+        }
+    });
+
+    updateSlide();
+</script>
+</body>
+</html>
